@@ -185,6 +185,14 @@
             "TimeAccounting"
           ]
         },
+        "znuny.githubUsername": {
+          "type": "string",
+          "description": "Optional GitHub username. Used together with the GitHub token for authenticated requests (Basic authentication). Without a username, the token is sent as Bearer token."
+        },
+        "znuny.githubToken": {
+          "type": "string",
+          "description": "Optional GitHub personal access token. The GitHub API is limited to 60 requests per hour for non authorized requests. With a token the limit is 5000 requests per hour."
+        },
         "znuny.statusBar.enabled": {
           "type": "string",
           "description": "Defines when the StatusBar should be updated.",

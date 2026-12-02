@@ -15,6 +15,26 @@ interface CustomizerConfig {
     copyright?: string;
 }
 
+function getFetchOptions(): { headers: Record<string, string> } {
+    const znunyConfig = vscode.workspace.getConfiguration('znuny');
+    const headers: Record<string, string> = {
+        Accept: 'application/vnd.github+json',
+    };
+
+    const username = znunyConfig.get<string>('githubUsername')?.trim();
+    const token = znunyConfig.get<string>('githubToken')?.trim();
+
+    if (token) {
+        if (username) {
+            headers['Authorization'] = `Basic ${Buffer.from(`${username}:${token}`).toString('base64')}`;
+        } else {
+            headers['Authorization'] = `Bearer ${token}`;
+        }
+    }
+
+    return { headers };
+}
+
 export function initCustomizer(context: vscode.ExtensionContext) {
     const customizerId = 'znuny.customizer';
     context.subscriptions.push(
@@ -29,6 +49,8 @@ export function initCustomizer(context: vscode.ExtensionContext) {
                 vscode.window.showErrorMessage('Znuny - Customizer: Invalid configuration.');
                 return;
             }
+
+            const fetchOptions = getFetchOptions();
 
             if (config.informationMessages !== 'false') {
                 vscode.window.showInformationMessage('Znuny - Customizer (1/5): Fetching GitHub repositories.');
@@ -52,7 +74,7 @@ export function initCustomizer(context: vscode.ExtensionContext) {
                 vscode.window.showInformationMessage(message);
             }
 
-            let response = await fetch(url);
+            let response = await fetch(url, fetchOptions);
             const json = (await response.json()) as GitHubJsonError | GitHubBranchRow[];
             const branches: string[] = [];
 
@@ -88,7 +110,7 @@ export function initCustomizer(context: vscode.ExtensionContext) {
                 vscode.window.showInformationMessage(message);
             }
 
-            response = await fetch(url);
+            response = await fetch(url, fetchOptions);
             const treeBody = (await response.json()) as GitHubTreeBody;
             const files: string[] = [];
 
@@ -147,7 +169,7 @@ export function initCustomizer(context: vscode.ExtensionContext) {
                 );
             }
 
-            response = await fetch(url);
+            response = await fetch(url, fetchOptions);
             const contentBody = (await response.json()) as GitHubContentBody;
             if (contentBody.message) {
                 vscode.window.showErrorMessage(`Znuny - Customizer: ${contentBody.message}.`);
@@ -177,7 +199,7 @@ export function initCustomizer(context: vscode.ExtensionContext) {
                 );
             }
 
-            response = await fetch(url);
+            response = await fetch(url, fetchOptions);
             const commits = (await response.json()) as GitHubCommitRow[] | GitHubJsonError;
 
             let commentPrefix = '#';
